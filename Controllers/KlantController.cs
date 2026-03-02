@@ -3,6 +3,7 @@ using KlantAPI.Dtos;
 using KlantAPI.Entities;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace KlantAPI.Controllers
 {
@@ -25,29 +26,42 @@ namespace KlantAPI.Controllers
         }
 
         [HttpGet]
-        public IEnumerable<KlantDto> GetKlanten()
+        public async Task<ActionResult<IEnumerable<KlantDto>>> GetKlanten()
         {
-            return _context.Klanten.Select(k => new KlantDto
+            var klanten = await _context.Klanten.Select(k => new KlantDto
             {
                 Id = k.Id,
                 Naam = k.Naam,
-            }).ToList();
+            }).ToListAsync();
+
+            if (klanten == null)
+            {
+                return NotFound();
+            }
+
+            return Ok(klanten);
         }
 
         // klant op basis van ID
         [HttpGet("{id}")]
-        public IEnumerable<KlantDto> GetKlantById(int id)
+        public async Task<ActionResult<IEnumerable<KlantDto>>> GetKlantById(int id)
         {
-            return _context.Klanten.Where(k => k.Id == id).Select(k => new KlantDto
+            var klant = await _context.Klanten.Where(k => k.Id == id).Select(k => new KlantDto
             {
                 Id = k.Id,
                 Naam = k.Naam
-            }).ToList();
+            }).ToListAsync();
 
+            if (klant == null)
+            {
+                return NotFound();
+            }
+
+            return Ok(klant);
         }
 
         [HttpPost]
-        public ActionResult<KlantDto> CreateKlant([FromBody] KlantCreateDto dto)
+        public async Task<ActionResult<KlantDto>> CreateKlant([FromBody] KlantCreateDto dto)
         {
             var nextId = _context.Klanten.Any() ? _context.Klanten.Max(k => k.Id) + 1 : 1;
 
@@ -59,7 +73,13 @@ namespace KlantAPI.Controllers
                 Leeftijd = dto.Leeftijd
             };
 
+            if (klant == null)
+            {
+                return NotFound();
+            }
+
             _context.Klanten.Add(klant);
+            await _context.SaveChangesAsync();
 
             var result = new KlantDto
             {
@@ -71,10 +91,14 @@ namespace KlantAPI.Controllers
         }
 
         [HttpPut("{id}")]
-        public IActionResult UpdateKlant(int id, [FromBody] KlantUpdateDto dto)
+        public async Task<IActionResult> UpdateKlant(int id, [FromBody] KlantUpdateDto dto)
         {
             var klant = _context.Klanten.FirstOrDefault(k => k.Id == id);
-            if (klant == null) return NotFound();
+
+            if (klant == null)
+            {
+                return NotFound();
+            }
 
             klant.Naam = dto.Naam;
             klant.Email = dto.Email;
@@ -84,12 +108,17 @@ namespace KlantAPI.Controllers
         }
 
         [HttpDelete("{id}")]
-        public ActionResult<KlantDeleteDto> DeleteKlant(int id)
+        public async Task<ActionResult<KlantDeleteDto>> DeleteKlant(int id)
         {
-            var klant = _context.Klanten.FirstOrDefault(k => k.Id == id);
-            if (klant == null) return NotFound();
+            var klant = await _context.Klanten.FirstOrDefaultAsync(k => k.Id == id);
+
+            if (klant == null)
+            {
+                return NotFound();
+            }
 
             _context.Klanten.Remove(klant);
+            await _context.SaveChangesAsync();
 
             var result = new KlantDeleteDto
             {
