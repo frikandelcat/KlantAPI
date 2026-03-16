@@ -11,5 +11,6 @@ namespace KlantAPI.Data
         }
 
         public DbSet<Klant> Klanten { get; set; }
+        public DbSet<Bestelling> Bestellingen { get; set; }
     }
 }

@@ -33,11 +33,16 @@ namespace KlantAPI
                     new Klant { Naam = "Piet", Email = "piet@test.nl", Leeftijd = 41 },
                     new Klant { Naam = "Klaas", Email = "klaas@test.nl", Leeftijd = 22 }
                 );
+                db.Bestellingen.AddRange
+                (
+                    new Bestelling { Omschrijving = "Apenboter", Bedrag = 39.99, KlantId = 1 },
+                    new Bestelling { Omschrijving = "Bananenpoeder", Bedrag = 19.99, KlantId = 2 },
+                    new Bestelling { Omschrijving = "Caviavoer", Bedrag = 29.99, KlantId = 3 },
+                    new Bestelling { Omschrijving = "Koelkast", Bedrag = 499.99, KlantId = 1 }
+                );
 
                 db.SaveChanges();
             }
-
-            
 
             // Configure the HTTP request pipeline.
             if (app.Environment.IsDevelopment())

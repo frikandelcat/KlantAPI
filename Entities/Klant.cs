@@ -8,5 +8,6 @@ namespace KlantAPI.Entities
         public string Naam { get; set; }
         public string Email { get; set; }
         public int Leeftijd { get; set; }
+        public List<Bestelling> Bestellingen { get; set; }
     }
 }

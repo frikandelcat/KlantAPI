@@ -44,13 +44,23 @@ namespace KlantAPI.Controllers
 
         // klant op basis van ID
         [HttpGet("{id}")]
-        public async Task<ActionResult<IEnumerable<KlantDto>>> GetKlantById(int id)
+        public async Task<ActionResult<KlantDetailDto>> GetKlantById(int id)
         {
-            var klant = await _context.Klanten.Where(k => k.Id == id).Select(k => new KlantDto
-            {
-                Id = k.Id,
-                Naam = k.Naam
-            }).ToListAsync();
+            var klant = await _context.Klanten
+                .Include(k => k.Bestellingen)
+                .Where(k => k.Id == id)
+                .Select(k => new KlantDetailDto
+                {
+                    Id = k.Id,
+                    Naam = k.Naam,
+                    Bestellingen = k.Bestellingen.Select(b => new BestellingDto
+                    {
+                        Id = b.Id,
+                        Omschrijving = b.Omschrijving,
+                        Bedrag = b.Bedrag,
+                    }).ToList()
+                })
+                .SingleOrDefaultAsync();
 
             if (klant == null)
             {
