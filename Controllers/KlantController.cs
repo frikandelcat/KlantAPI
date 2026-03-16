@@ -73,6 +73,11 @@ namespace KlantAPI.Controllers
         [HttpPost]
         public async Task<ActionResult<KlantDto>> CreateKlant([FromBody] KlantCreateDto dto)
         {
+            if(!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
+
             var nextId = _context.Klanten.Any() ? _context.Klanten.Max(k => k.Id) + 1 : 1;
 
             var klant = new Klant
